@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: pyobjc-framework-applicationservices
+  version: "13.1"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/${{ name[0] }}/${{ name }}/${{ name | replace('-', '_') }}-${{ version }}.tar.gz
+  sha256: efb69395fafc2014602ffc76f942625d473e685d7f7cc2e38a800e5bcbff5169
+
+build:
+  number: 0
+  skip: not osx
+  script: ${{ PYTHON }} -m pip install . -vv
+
+requirements:
+  build:
+    - if: build_platform != target_platform
+      then: python
+    - if: build_platform != target_platform
+      then: cross-python_${{ target_platform }}
+    - ${{ compiler('c') }}
+    - ${{ stdlib("c") }}
+  host:
+    - python
+    - setuptools
+    - wheel
+    - pip
+  run:
+    - python
+    - pyobjc-core >=${{ version }}
+    - pyobjc-framework-cocoa >=${{ version }}
+    - pyobjc-framework-quartz >=${{ version }}
+    - pyobjc-framework-CoreText >=${{ version }}
+
+tests:
+  - python:
+      imports:
+        - PyObjCTools
+        - ApplicationServices
+      pip_check: true
+
+about:
+  summary: Wrappers for the framework ApplicationServices on macOS
+  license: MIT
+  license_file: License.txt
+  homepage: https://github.com/ronaldoussoren/pyobjc
+
+extra:
+  recipe-maintainers:
+    - rxm7706
